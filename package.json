@@ -1,0 +1,8 @@
+{
+  "name": "studwell",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What to buy to frame and board an internal stud partition wall: the studs, plates and noggins, the plasterboard for both faces, the insulation and the screws, with the frame drawn to scale and any door allowed for. Runs in the browser. With Noggin the timber offcut.",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}
