@@ -73,6 +73,21 @@
     return bays + 1;
   }
 
+  // Extra studs where the partition meets other walls. A straight run gets a
+  // stud at each end, which studCount already counts, but a plain end stud
+  // gives you nothing to screw the next wall's board to. So junctions need
+  // extras: an internal corner, where two partitions meet in an L, wants one
+  // more stud so both boards land on timber; a T-junction, a wall butting into
+  // the middle of this one, wants a pair so the board edge each side of it has
+  // a fixing. British Gypsum White Book junction details.
+  var JUNCTION = { perCorner: 1, perTee: 2 };
+
+  function junctionStuds(corners, tees) {
+    var c = Math.max(0, Math.round(num(corners)) || 0);
+    var t = Math.max(0, Math.round(num(tees)) || 0);
+    return { corners: c, tees: t, extraStuds: c * JUNCTION.perCorner + t * JUNCTION.perTee };
+  }
+
   // The whole plan. Everything arrives as strings from the form.
   function plan(input) {
     input = input || {};
@@ -100,7 +115,8 @@
     var bays = Math.max(1, Math.ceil(Lmm / centres - 1e-9));
     var baseStuds = bays + 1;
     var doorStuds = hasDoor ? 2 : 0;
-    var studs = baseStuds + doorStuds;
+    var junc = junctionStuds(input.corners, input.tees);
+    var studs = baseStuds + doorStuds + junc.extraStuds;
 
     // Plates: a head and a sole plate, each the wall length.
     var plateLenM = 2 * L;
@@ -153,6 +169,9 @@
       studMm: Math.round(studThk),
       bays: bays,
       baseStuds: baseStuds,
+      junctionStuds: junc.extraStuds,
+      corners: junc.corners,
+      tees: junc.tees,
       studs: studs,
       studLenM: round1(studLenM),
       plateLenM: round1(plateLenM),
@@ -184,6 +203,7 @@
   return {
     toM: toM,
     studCount: studCount,
+    junctionStuds: junctionStuds,
     plan: plan,
     DEF_CENTRES: DEF_CENTRES,
     BOARD_W: BOARD_W,
