@@ -6,7 +6,7 @@
   "use strict";
   var S = window.Studwell;
   var $ = function (id) { return document.getElementById(id); };
-  var ids = ["length", "height", "unit", "centres", "stud", "door", "layers", "oneside", "waste"];
+  var ids = ["length", "height", "unit", "centres", "stud", "door", "corners", "tees", "layers", "oneside", "waste"];
   var el = {};
   ids.forEach(function (id) { el[id] = $(id); });
   var out = $("out");
@@ -121,6 +121,13 @@
     if (r.hasDoor) {
       notes.push('<div class="note"><b>The door:</b> a stud each side of the ' + r.doorWmm + ' mm opening carries a header across the top; short cripple studs go above it. The opening comes off the board and insulation.</div>');
     }
+
+    if (r.junctionStuds > 0) {
+      var jbits = [];
+      if (r.corners > 0) jbits.push(r.corners + ' corner' + (r.corners > 1 ? 's' : '') + ' (one stud each)');
+      if (r.tees > 0) jbits.push(r.tees + ' joining wall' + (r.tees > 1 ? 's' : '') + ' (two studs each)');
+      notes.push('<div class="note"><b>Where it meets other walls:</b> ' + r.junctionStuds + ' extra stud' + (r.junctionStuds > 1 ? 's' : '') + ' — ' + jbits.join(' and ') + ' — so the plasterboard edge on the joining wall has timber to screw to, not just a plate. These are in the ' + r.studs + ' above. White Book junction detail.</div>');
+    }
     var sound = r.soundNote === "two-layer"
       ? 'Two layers of board each side with the gap filled is a solid sound wall.'
       : (r.insulAreaM2 > 0 ? 'One layer each side with the gap filled is a normal domestic partition; a second layer or resilient bars do better for sound.' : 'Filling the gap with wool cuts the sound through. Add a layer of board for more.');
@@ -145,6 +152,7 @@
     render(S.plan({
       length: s.length, height: s.height, unit: s.unit,
       centresMm: s.centres, studMm: s.stud, doorWmm: s.door,
+      corners: s.corners, tees: s.tees,
       layers: s.layers, oneSide: s.oneside === "1", wastePct: s.waste
     }));
     syncUrl(s);
