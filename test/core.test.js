@@ -82,3 +82,23 @@ test("two layers doubles the board and flags the better sound", () => {
   assert.ok(r.sheets > one.sheets); // twice the boarded area means more sheets
   assert.ok(r.sheets >= 14 && r.sheets <= 16);
 });
+
+test("junction studs: a corner adds one, a T-junction adds two", () => {
+  assert.deepStrictEqual(S.junctionStuds(0, 0), { corners: 0, tees: 0, extraStuds: 0 });
+  assert.strictEqual(S.junctionStuds(2, 0).extraStuds, 2); // two corners
+  assert.strictEqual(S.junctionStuds(0, 1).extraStuds, 2); // one T-junction
+  assert.strictEqual(S.junctionStuds(1, 2).extraStuds, 5); // 1 + 4
+});
+
+test("junction studs feed the plan's stud count, timber and fixings", () => {
+  const base = S.plan({ length: 3, height: 2.4, unit: "m" });
+  const withJ = S.plan({ length: 3, height: 2.4, unit: "m", corners: 1, tees: 1 });
+  assert.strictEqual(withJ.junctionStuds, 3);               // 1 + 2
+  assert.strictEqual(withJ.studs, base.studs + 3);
+  assert.ok(withJ.timberM > base.timberM);                  // extra studs add timber
+});
+
+test("junction studs: bad or missing inputs are treated as none", () => {
+  const p = S.plan({ length: 3, height: 2.4, unit: "m", corners: "oops" });
+  assert.strictEqual(p.junctionStuds, 0);
+});
